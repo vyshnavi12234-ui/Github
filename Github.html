@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Campus Info AI Chatbot</title>
+  <style>
+    body { background: #f7f7f7; font-family: Arial, sans-serif; }
+    .chat-container { 
+      max-width: 460px; margin: 40px auto; background: #fff; 
+      border-radius: 10px; box-shadow: 0 3px 16px rgba(0,0,0,0.08);
+      display: flex; flex-direction: column; height: 630px;
+    }
+    .chat-header {
+      background: #204b8c; color: #fff; padding: 18px; border-radius: 10px 10px 0 0;
+    }
+    .chat-messages {
+      flex: 1; padding: 18px; overflow-y: auto; border-bottom: 1px solid #ebeef0;
+    }
+    .chat-input {
+      display: flex; padding: 10px; background: #fafbfc; border-radius: 0 0 10px 10px;
+    }
+    .chat-input input {
+      flex: 1; padding: 10px; border-radius: 5px; border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    .chat-input button {
+      margin-left: 8px; padding: 10px 20px; border: none; border-radius: 5px;
+      background: #204b8c; color: #fff; font-size: 16px; cursor: pointer;
+    }
+    .message { margin-bottom: 15px; }
+    .user { text-align: right; color: #204b8c; }
+    .bot { text-align: left; color: #181818; }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">
+      <h2>Campus Info AI Chatbot</h2>
+      <small>Ask about schedules, dining, library, procedures, and more!</small>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="message bot">Hello! I can answer your campus questions. How can I help?</div>
+    </div>
+    <form class="chat-input" id="chat-form" autocomplete="off">
+      <input type="text" id="user-input" placeholder="Type your question..." />
+      <button type="submit">Send</button>
+    </form>
+  </div>
+  <script>
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("user-input");
+    const chat = document.getElementById("chat-messages");
+
+    // Append a message to the chat
+    function appendMessage(sender, text) {
+      const msg = document.createElement("div");
+      msg.className = "message " + sender;
+      msg.textContent = text;
+      chat.appendChild(msg);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    // Example send function: Replace /api/chat with your backend endpoint
+    async function sendMessageToBackend(message) {
+      // Replace with actual endpoint/backend integration
+      // Sample: const response = await fetch("/api/chat", { ... })
+      // const data = await response.json();
+      // return data.reply;
+      // Demo: Simulate intent
+      if(message.toLowerCase().includes("library")) {
+        return "The library opens from 8am to 9pm Mon-Fri, 10am-6pm Sat-Sun.";
+      }
+      if(message.toLowerCase().includes("dining")) {
+        return "Dining halls serve breakfast 7-10am, lunch 12-2pm, dinner 6-9pm.";
+      }
+      if(message.toLowerCase().includes("schedule")) {
+        return "To view your class or event schedule, log into the campus portal or specify a department.";
+      }
+      if(message.toLowerCase().includes("admin")) {
+        return "For administrative procedures like registration, visit the Admin Office or access forms via campus portal.";
+      }
+      return "Sorry, I need more information. Ask about schedules, dining, library, or procedures!";
+    }
+
+    form.addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const userText = input.value.trim();
+      if (!userText) return;
+      appendMessage("user", userText);
+      input.value = "";
+      appendMessage("bot", "Thinking...");
+      const reply = await sendMessageToBackend(userText);
+      // Remove "Thinking..." placeholder
+      const lastMsg = chat.querySelector(".bot:last-child");
+      if(lastMsg && lastMsg.textContent === "Thinking...") chat.removeChild(lastMsg);
+      appendMessage("bot", reply);
+    });
+  </script>
+</body>
+</html>
